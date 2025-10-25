@@ -1,0 +1,484 @@
+<!-- 
+  Admin Dashboard - views/admin/dashboard.ejs
+  Layout: All CSS, sidebar, and main content are self-contained in this EJS file.
+  Maquette Match: Uses custom CSS and Bootstrap 5 to replicate the visual design EXACTLY.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin • Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  /* --- GLOBAL STYLES --- */
+  body {
+    background-color: #f7f9fc; /* Light, soft background */
+    font-family: 'Inter', sans-serif;
+  }
+  .gradient-text {
+    /* Pink to Purple Gradient matching maquette */
+    background-image: linear-gradient(to right, #ec4899, #8b5cf6); 
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .card-shadow-custom {
+    /* Soft shadow for table container */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); 
+    border-radius: 12px;
+  }
+  .sidebar-shadow-custom {
+    /* Specific shadow for the sidebar container */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+  }
+
+  /* --- SIDEBAR STYLES (Precise Maquette Match) --- */
+  .sidebar-fixed {
+    height: 100vh;
+    width: 256px; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background-color: #ffffff;
+  }
+  /* Active link (Accueil) style - Gradient background matching logout button */
+  .nav-item-active {
+    background-image: linear-gradient(to right, #ec4899, #8b5cf6);
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+  }
+  .nav-link {
+    color: #4b5563; /* Gray-600 for inactive links */
+    transition: background-color 0.2s, color 0.2s;
+    border-radius: 0.5rem; 
+    padding: 0.75rem 1rem;
+    font-size: 1.05rem; /* Increased from 0.95rem */
+  }
+  .nav-link.nav-item-active .lucide {
+    color: #ffffff;
+  }
+  /* Gradient Logout Button Style */
+  .gradient-btn-logout {
+    background-image: linear-gradient(to right, #ec4899, #8b5cf6); 
+    color: white;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4); /* Soft shadow for depth */
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    transition: opacity 0.2s;
+    text-align: center;
+    text-decoration: none;
+  }
+  .gradient-btn-logout:hover {
+      opacity: 0.9;
+      color: white; /* Ensure text color remains white on hover */
+  }
+  
+  /* --- MAIN CONTENT STYLES (Quick Action Buttons) --- */
+  .action-button-custom {
+    border-radius: 12px; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    height: 130px; 
+    font-size: 1rem;
+    font-weight: 600;
+    transition: transform 0.3s;
+  }
+  .action-button-custom:hover {
+      transform: scale(1.02);
+  }
+  /* Specific action button colors */
+  .btn-stagiaire { background-color: #3b82f6; border-color: #3b82f6; color: white; }
+  .btn-qcm-import { background-color: #6366f1; border-color: #6366f1; color: white; }
+  .btn-qcm-edit { background-color: #ef4444; border-color: #ef4444; color: white; }
+  
+  .action-button-custom .lucide {
+    color: white;
+  }
+
+  /* --- SUMMARY CARDS (Nombre de stagiaires / Questionnaires) --- */
+  .summary-card {
+    background-color: #d1d5db; /* Light gray background */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.25rem 1.75rem; 
+    display: flex;
+    align-items: center; 
+    gap: 0.75rem;
+  }
+  .summary-card .lucide {
+    color: #1f2937; /* Dark icon color */
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .summary-card-text {
+    color: #1e3a8a; /* Dark blue text */
+    font-weight: 600;
+    font-size: 1rem; 
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+  .summary-card-number {
+      color: #1f2937;
+      font-weight: 700;
+      font-size: 1.5rem; 
+      margin-left: auto;
+      padding-left: 1.5rem;
+  }
+
+  /* --- MODAL STYLES --- */
+  .modal-backdrop.show {
+    opacity: 0.5;
+  }
+  .modal-content {
+    border-radius: 12px;
+    border: 2px solid #3b82f6;
+  }
+  .modal-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1.5rem;
+  }
+  .modal-title {
+    font-weight: 700;
+    font-size: 1.5rem;
+    font-family: 'Inter', sans-serif;
+  }
+  .modal-body {
+    padding: 1.5rem;
+  }
+  .form-label {
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+    font-family: 'Inter', sans-serif;
+  }
+  .form-control {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 1rem;
+  }
+  .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  .modal-footer {
+    border-top: none;
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+  .btn-annuler {
+    background-color: white;
+    border: 2px solid #d1d5db;
+    color: #1f2937;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-annuler:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+  }
+  .btn-valider {
+    background-image: linear-gradient(135deg, #ec4899, #3b82f6);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-valider:hover {
+    opacity: 0.9;
+    color: white;
+  }
+
+  /* --- HEADER STYLES (FIXED TO MATCH MAQUETTE) --- */
+  .header-bar {
+    background-color: #e5e7eb;
+    padding: 2rem 0;
+    margin: -1rem -1rem 2rem -1rem;
+    text-align: center;
+  }
+  .header-greeting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .header-greeting strong {
+    font-weight: 700;
+  }
+  .header-greeting .sparkles-icon {
+    width: 32px;
+    height: 32px;
+    margin-left: 0.5rem;
+  }
+</style>
+</head>
+<body class="d-flex">
+
+<!-- ========================================================================= -->
+<!-- SIDEBAR -->
+<!-- ========================================================================= -->
+<div class="sidebar-fixed d-flex flex-column sidebar-shadow-custom">
+    <!-- Logo and App Title -->
+    <div class="p-4 d-flex align-items-center border-bottom border-gray-100 mb-4">
+        <!-- Logo from maquette -->
+        <img src="/img/logo.png" alt="Logo QCM Plus" 
+             class="me-2" style="height: 28px; width: 28px;"
+             onerror="this.onerror=null; this.src='https://placehold.co/28x28/3b82f6/ffffff?text=Q';"
+        >
+        <span class="fs-6 fw-bold text-gray-800 tracking-wide">NEW_QCM_PLUS_V3</span>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-grow-1 px-4 mb-4">
+        <ul class="nav flex-column gap-3">
+            <!-- Accueil (Active state) -->
+            <li class="nav-item">
+                <a href="\admin" class="nav-link d-flex align-items-center nav-item-active">
+                    <i data-lucide="home" class="lucide me-3" style="width: 20px; height: 20px;"></i>
+                    Accueil
+                </a>
+            </li>
+            
+            <!-- Stagiaires -->
+            <li class="nav-item">
+                <a href="/admin/stagiaires" class="nav-link d-flex align-items-center">
+                    <i data-lucide="users" class="lucide me-3" style="width: 20px; height: 20px;"></i>
+                    Stagiaires
+                </a>
+            </li>
+            
+            <!-- Questionnaires -->
+            <li class="nav-item">
+                <a href="/admin/questionnaires" class="nav-link d-flex align-items-center">
+                    <i data-lucide="file-text" class="lucide me-3" style="width: 20px; height: 20px;"></i>
+                    Questionnaires
+                </a>
+            </li>
+            
+            <!-- Résultats -->
+            <li class="nav-item">
+                <a href="/admin/resultats" class="nav-link d-flex align-items-center">
+                    <i data-lucide="bar-chart-2" class="lucide me-3" style="width: 20px; height: 20px;"></i>
+                    Résultats
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Logout Button (Now with Gradient style) -->
+    <div class="p-4 border-top border-gray-100">
+        <form method="post" action="/logout" class="w-100">
+            <button type="submit" class="gradient-btn-logout w-100 d-flex align-items-center justify-content-center">
+                <i data-lucide="log-out" class="lucide me-2" style="width: 20px; height: 20px;"></i>
+                Se déconnecter
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MAIN CONTENT AREA -->
+<!-- ========================================================================= -->
+<div style="margin-left: 256px;" class="flex-grow-1"> 
+  
+  <!-- Header: Bonjour, Administrateur -->
+  <div class="header-bar">
+    <div class="header-greeting">
+      Bonjour,
+      <strong class="gradient-text">Administrateur</strong>
+      <img src="/img/sparkles-icon.png" alt="Sparkles" class="sparkles-icon" style="width: 32px; height: 32px; object-fit: contain;" onerror="this.style.display='none';" />
+    </div>
+  </div>
+
+  <!-- Content Container with padding -->
+  <div class="p-4">
+
+  <!-- Section 1: Summary Cards -->
+  <div class="row g-3 mb-4"> 
+    
+    <!-- Nombre de Stagiaires Card (Horizontal, inline style) -->
+    <div class="col-auto">
+      <div class="summary-card">
+        <i data-lucide="users" class="lucide"></i>
+        <p class="summary-card-text">Nombre de stagiaires</p>
+        <span class="summary-card-number"><%= count || 6 %></span>
+      </div>
+    </div>
+    
+    <!-- Nombre de Questionnaires Card (Horizontal, inline style) -->
+    <div class="col-auto">
+      <div class="summary-card">
+        <i data-lucide="file-text" class="lucide"></i>
+        <p class="summary-card-text">Nombre de Questionnaires</p>
+        <span class="summary-card-number"><%= count || 30 %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Quick Actions -->
+  <h2 class="fs-5 fw-semibold text-gray-800 mb-4">Actions rapides</h2>
+  <div class="row g-3 mb-5">
+    
+    <!-- Button 1: Ajouter un stagiaire -->
+    <div class="col-12 col-md-4">
+      <button type="button" 
+              class="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none action-button-custom btn-stagiaire w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#createStagiaireModal"
+              style="border: none; cursor: pointer;">
+        <i data-lucide="plus-circle" class="lucide mb-2" style="width: 36px; height: 36px;"></i>
+        <span class="fw-semibold">Ajouter un stagiaire</span>
+      </button>
+    </div>
+    
+    <!-- Button 2: Importer un QCM -->
+    <div class="col-12 col-md-4">
+      <a href="#" class="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none action-button-custom btn-qcm-import">
+        <i data-lucide="download" class="lucide mb-2" style="width: 36px; height: 36px;"></i>
+        <span class="fw-semibold">Importer un QCM</span>
+      </a>
+    </div>
+    
+    <!-- Button 3: Modifier un questionnaire -->
+    <div class="col-12 col-md-4">
+      <a href="/admin/questionnaires" class="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none action-button-custom btn-qcm-edit">
+        <i data-lucide="pencil" class="lucide mb-2" style="width: 36px; height: 36px;"></i>
+        <span class="fw-semibold">Modifier un questionnaire</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Section 3: Recent Results Table -->
+  <h2 class="fs-5 fw-semibold text-gray-800 mb-4">Résultats récents des stagiaires</h2>
+  <div class="card card-shadow-custom border-0 overflow-hidden">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-start small fw-semibold text-muted text-uppercase">Nom et Prénom</th>
+              <th scope="col" class="px-4 py-3 text-start small fw-semibold text-muted text-uppercase">Nom du QCM</th>
+              <th scope="col" class="px-4 py-3 text-start small fw-semibold text-muted text-uppercase">Score</th>
+              <th scope="col" class="px-4 py-3 text-start small fw-semibold text-muted text-uppercase">Date</th>
+              <th scope="col" class="px-4 py-3 text-start small fw-semibold text-muted text-uppercase">Durée</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% 
+            // Mock data matching the screenshot content to ensure visual match
+            const recentResults = [
+                {
+                  student_name: "Hallab Chaimae",
+                  qcm_name: "LMS Basics",
+                  score: "80%",
+                  date: "12/10/2025",
+                  duration: "12m 45s"
+                },
+                {
+                  student_name: "Louazna Aymen",
+                  qcm_name: "HR fundamentals",
+                  score: "80%",
+                  date: "12/10/2025",
+                  duration: "12m 45s"
+                },
+              ];
+            %>
+
+            <% if (recentResults.length > 0) { %>
+              <% recentResults.forEach(r => { %>
+                <tr class="transition duration-150">
+                  <td class="px-4 py-3 text-sm fw-medium text-dark"><%= r.student_name %></td>
+                  <td class="px-4 py-3 text-sm text-secondary"><%= r.qcm_name %></td>
+                  <td class="px-4 py-3 text-sm fw-bold text-success"><%= r.score %></td>
+                  <td class="px-4 py-3 text-sm text-muted"><%= r.date %></td>
+                  <td class="px-4 py-3 text-sm text-muted"><%= r.duration %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="5" class="px-4 py-3 text-center text-sm text-muted">Aucun résultat récent trouvé.</td>
+                </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CREATE STAGIAIRE MODAL -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="createStagiaireModal" tabindex="-1" aria-labelledby="createStagiaireModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="createStagiaireModalLabel">Créer un stagiaire</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="/admin/stagiaires">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="login" class="form-label">Login</label>
+            <input type="text" class="form-control" id="login" name="login" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Mot de passe initial</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="first_name" class="form-label">Prénom</label>
+              <input type="text" class="form-control" id="first_name" name="first_name" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="last_name" class="form-label">Nom</label>
+              <input type="text" class="form-control" id="last_name" name="last_name" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="company" class="form-label">Entreprise</label>
+            <input type="text" class="form-control" id="company" name="company">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-annuler" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-valider">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Initialize Lucide Icons after DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+
+</body>
+</html>

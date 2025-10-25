@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin • Résultats</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background-color: #f7f9fc;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .gradient-text {
+      background-image: linear-gradient(to right, #ec4899, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-shadow-custom {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+    }
+
+    .sidebar-fixed {
+      height: 100vh;
+      width: 256px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+    }
+
+    .main-content {
+      margin-left: 256px;
+      min-height: 100vh;
+      background-color: #f7f9fc;
+    }
+
+    .nav-item-active {
+      background-image: linear-gradient(to right, #ec4899, #8b5cf6);
+      color: #ffffff !important;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+    }
+
+    .nav-item-active .lucide {
+      color: #ffffff !important;
+    }
+
+    .nav-link {
+      color: #4b5563;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      font-size: 1.05rem;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .gradient-btn-logout {
+      background-image: linear-gradient(to right, #ec4899, #8b5cf6);
+      color: white;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .gradient-btn-logout:hover {
+      opacity: 0.9;
+      color: white;
+    }
+
+    .header-bar {
+      background-color: #e5e7eb;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .table thead {
+      background-color: #f3f4f6;
+    }
+
+    .table tbody tr {
+      background-color: white;
+      border-bottom: 1px solid #f1f1f1;
+      transition: 0.2s;
+    }
+
+    .table tbody tr:hover {
+      background-color: #f9fafb;
+    }
+  </style>
+</head>
+<body class="d-flex">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar-fixed">
+    <div class="p-4 d-flex align-items-center border-bottom" style="border-color:#f3f4f6;">
+      <img src="/img/logo.png" alt="Logo" style="height:28px;width:28px;" class="me-2" onerror="this.src='https://placehold.co/28x28/3b82f6/ffffff?text=Q'">
+      <span class="fs-6 fw-bold" style="color:#1f2937;">NEW_QCM_PLUS_V3</span>
+    </div>
+
+    <nav class="flex-grow-1 px-4 my-3">
+      <ul class="nav flex-column gap-3">
+        <li class="nav-item">
+          <a href="/admin/stagiaires" class="nav-link">
+            <i data-lucide="users" class="lucide me-3"></i> Stagiaires
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/questionnaires" class="nav-link">
+            <i data-lucide="clipboard" class="lucide me-3"></i> Questionnaires
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/resultats" class="nav-link nav-item-active">
+            <i data-lucide="bar-chart" class="lucide me-3"></i> Résultats
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="p-4 border-top" style="border-color:#f3f4f6;">
+      <form method="post" action="/logout">
+        <button type="submit" class="gradient-btn-logout">
+          <i data-lucide="log-out" class="lucide me-2"></i> Se déconnecter
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content flex-grow-1">
+    <div class="header-bar">
+      <div class="header-title">
+        Résultats des <strong class="gradient-text">Stagiaires</strong>
+        <i data-lucide="users" class="lucide ms-2"></i>
+      </div>
+    </div>
+
+    <div class="container px-4">
+      <div class="card card-shadow-custom border-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 text-center">
+            <thead>
+              <tr>
+                <th>Stagiaire</th>
+                <th>Questionnaire</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Durée</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Hallab Chaimae</td><td>Évaluation des compétences</td><td>80%</td><td>12/10/2025</td><td>14m 35s</td></tr>
+              <tr><td>Axel Durand</td><td>QCM Technique</td><td>79%</td><td>12/10/2025</td><td>12m 35s</td></tr>
+              <tr><td>Benayad AYA</td><td>Connaissances générales</td><td>52%</td><td>12/10/2025</td><td>11m 55s</td></tr>
+              <tr><td>Axel Durand</td><td>Connaissances générales</td><td>99%</td><td>12/10/2025</td><td>15m 15s</td></tr>
+              <tr><td>Benayad AYA</td><td>HR Fundamentals</td><td>56%</td><td>12/10/2025</td><td>12m 35s</td></tr>
+              <tr><td>Imami Hajar</td><td>QCM Technique</td><td>89%</td><td>12/10/2025</td><td>10m 05s</td></tr>
+              <tr><td>Henry Yves</td><td>HTML/CSS</td><td>70%</td><td>12/10/2025</td><td>14m 25s</td></tr>
+              <tr><td>Brochard Nicolas</td><td>Python Avancé</td><td>100%</td><td>12/10/2025</td><td>18m 45s</td></tr>
+              <tr><td>Kerai Amel</td><td>Java Avancé</td><td>87%</td><td>12/10/2025</td><td>10m 55s</td></tr>
+              <tr><td>Avenard Benoit</td><td>COBOL / ZJOS</td><td>77%</td><td>10/09/2025</td><td>17m 55s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

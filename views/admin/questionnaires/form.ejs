@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin • Modifier Questionnaire</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  body { background-color:#f7f9fc;font-family:'Inter',sans-serif;margin:0;padding:0; }
+  .gradient-text { background-image:linear-gradient(to right,#ec4899,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+  .card-shadow-custom { box-shadow:0 2px 8px rgba(0,0,0,0.08);border-radius:12px; }
+  .sidebar-fixed { height:100vh;width:256px;position:fixed;top:0;left:0;background:#fff;display:flex;flex-direction:column;z-index:1000; }
+  .main-content { margin-left:256px;min-height:100vh;background-color:#f7f9fc; }
+  .nav-item-active { background-image:linear-gradient(to right,#ec4899,#8b5cf6)!important;color:#fff!important;font-weight:600;box-shadow:0 4px 8px rgba(139,92,246,0.4); }
+  .nav-item-active .lucide { color:#fff!important; }
+  .nav-link { color:#4b5563;border-radius:0.5rem;padding:0.75rem 1rem;font-size:1.05rem;display:flex;align-items:center; }
+  .gradient-btn-logout { background-image:linear-gradient(to right,#ec4899,#8b5cf6);color:#fff;font-weight:600;border:none;border-radius:0.5rem;padding:0.75rem 1rem;cursor:pointer; }
+  .gradient-btn-logout:hover { opacity:0.9; }
+  .header-bar { background-color:#e5e7eb;padding:2rem;margin-bottom:2rem;text-align:center; }
+  .header-greeting { display:flex;align-items:center;justify-content:center;gap:0.5rem;font-size:2.25rem;font-weight:700;color:#1f2937; }
+  .btn-action-primary { background-color:#3b82f6;border:none;color:#fff;font-weight:600;padding:0.75rem 1.5rem;border-radius:8px;display:inline-flex;align-items:center;cursor:pointer; }
+  .btn-action-primary:hover { background-color:#2563eb; }
+  .btn-action-secondary { background-color:#6366f1;border:none;color:#fff;font-weight:600;padding:0.75rem 1.5rem;border-radius:8px;display:inline-flex;align-items:center;cursor:pointer; }
+  .btn-action-secondary:hover { background-color:#4f46e5; }
+  .icon-img { width:18px;height:18px;cursor:pointer;object-fit:contain; }
+  .table-checkbox { width:20px;height:20px;cursor:pointer; }
+</style>
+</head>
+<body class="d-flex m-0 p-0">
+
+<!-- SIDEBAR -->
+<div class="sidebar-fixed sidebar-shadow-custom">
+  <div class="p-4 d-flex align-items-center border-bottom mb-4">
+    <img src="/img/logo.png" alt="Logo" class="me-2" style="height:28px;width:28px;">
+    <span class="fs-6 fw-bold">NEW_QCM_PLUS_V3</span>
+  </div>
+  <nav class="flex-grow-1 px-4 mb-4">
+    <ul class="nav flex-column gap-3" style="list-style:none;padding:0;margin:0;">
+      <li><a href="/admin" class="nav-link"><i data-lucide="home"></i> Accueil</a></li>
+      <li><a href="/admin/stagiaires" class="nav-link"><i data-lucide="users"></i> Stagiaires</a></li>
+      <li><a href="/admin/questionnaires" class="nav-link nav-item-active"><i data-lucide="clipboard"></i> Questionnaires</a></li>
+      <li><a href="/admin/resultats" class="nav-link"><i data-lucide="file-text"></i> Résultats</a></li>
+    </ul>
+  </nav>
+  <div class="p-4 border-top">
+    <form method="post" action="/logout">
+      <button type="submit" class="gradient-btn-logout"><i data-lucide="log-out" class="me-2"></i> Se déconnecter</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content flex-grow-1">
+  <div class="header-bar">
+    <div class="header-greeting">
+      Modification du <strong class="gradient-text">Questionnaire</strong>
+      <i data-lucide="clipboard" class="lucide" style="width:32px;height:32px;"></i>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <div class="card card-shadow-custom border-0 p-4">
+      <form method="post" action="/admin/questionnaires/<%= item.id %>" id="qcmForm">
+        <!-- QCM Info -->
+        <div class="mb-4">
+          <h5 class="fw-bold mb-3" style="color:#1f2937;">Informations du QCM</h5>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nom du questionnaire</label>
+              <input class="form-control" name="titre" required value="<%= item?.titre || '' %>">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Description</label>
+              <input class="form-control" name="description" value="<%= item?.description || '' %>">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Statut</label>
+              <select class="form-select" name="is_active">
+                <option value="true" <%= item?.is_active ? 'selected' : '' %>>Actif</option>
+                <option value="false" <%= !item?.is_active ? 'selected' : '' %>>Non actif</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Durée estimée (minutes)</label>
+              <input type="number" class="form-control" name="duree_minutes" value="<%= item?.duree_minutes || 30 %>">
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions table -->
+        <div class="table-responsive mb-4">
+          <table class="table table-hover align-middle">
+            <thead class="bg-light">
+              <tr>
+                <th><input type="checkbox" id="selectAllQuestions" class="table-checkbox"></th>
+                <th>#</th>
+                <th>Intitulé</th>
+                <th>Réponses</th>
+                <th>Bonne réponse</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (questions && questions.length > 0) { %>
+                <% questions.forEach((q, index) => { 
+                   const bonne = q.Choices.find(c => c.is_correct);
+                %>
+                  <tr>
+                    <td><input type="checkbox" class="table-checkbox question-checkbox" value="<%= q.id %>"></td>
+                    <td><%= index + 1 %></td>
+                    <td><%= q.enonce %></td>
+                    <td><%= q.Choices.map(c => c.libelle).join(', ') %></td>
+                    <td><%= bonne ? bonne.libelle : '-' %></td>
+                    <td class="d-flex align-items-center gap-2">
+                      <button type="button" class="btn p-0 border-0 bg-transparent openEditModal"
+                              data-id="<%= q.id %>"
+                              data-enonce="<%= q.enonce %>"
+                              data-type="<%= q.type %>"
+                              data-choices='<%- JSON.stringify(q.Choices) %>'
+                              data-bs-toggle="modal"
+                              data-bs-target="#editQuestionModal">
+                        <img src="/img/edit.png" class="icon-img" alt="edit">
+                      </button>
+                      <form method="post" action="/admin/questionnaires/<%= item.id %>/questions/<%= q.id %>/delete" style="display:inline;" onsubmit="return confirm('Supprimer cette question ?');">
+                        <button type="submit" style="background:none;border:none;"><img src="/img/delete.png" class="icon-img" alt="delete"></button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="6" class="text-center text-muted">Aucune question.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div>
+            <button type="button" class="btn btn-action-secondary me-2" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+              <i data-lucide="plus" style="width:16px;height:16px;"></i> Ajouter une question
+            </button>
+            <form method="post" action="/admin/questionnaires/<%= item.id %>/questions/delete" id="bulkDeleteForm" style="display:inline;" onsubmit="return confirm('Supprimer les questions sélectionnées ?');">
+              <button type="submit" class="btn btn-danger" id="deleteSelectedQuestionsBtn" disabled>
+                <i data-lucide="trash-2" style="width:16px;height:16px;"></i> Supprimer
+              </button>
+            </form>
+          </div>
+          <div>
+            <form method="post" action="/admin/questionnaires/<%= item.id %>/delete" onsubmit="return confirm('Supprimer ce QCM ?');" style="display:inline;">
+              <button type="submit" class="btn btn-outline-danger me-2">Supprimer le QCM</button>
+            </form>
+            <button type="submit" form="qcmForm" class="btn btn-action-primary">Enregistrer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ADD QUESTION MODAL -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1" aria-labelledby="addQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:620px;">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="addQuestionModalLabel">Ajouter une question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="addQuestionForm" method="post" action="/admin/questionnaires/<%= item.id %>/questions">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Intitulé</label>
+            <input type="text" class="form-control" name="enonce" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label><br>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="type" value="single" checked>
+              <label class="form-check-label">Choix unique</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="type" value="multiple">
+              <label class="form-check-label">Choix multiple</label>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Réponses proposées (2 à 5)</label>
+            <div id="choicesContainer"></div>
+            <button type="button" class="btn btn-outline-secondary mt-2" id="addChoiceBtn">+ Ajouter une réponse</button>
+            <div id="choicesError" class="alert alert-warning d-none mt-2">Minimum 2 réponses et maximum 5 requises.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Bonne(s) réponse(s)</label>
+            <div id="correctAnswersInfo" class="alert alert-info">Les réponses correctes apparaîtront ici.</div>
+          </div>
+          <input type="hidden" name="points" value="1">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" id="submitQuestionBtn" class="btn btn-success" disabled>Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT QUESTION MODAL -->
+<div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:620px;">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="editQuestionModalLabel">Modifier la question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="editQuestionForm" method="post" action="">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Intitulé</label>
+            <input type="text" class="form-control" name="enonce" id="editEnonce" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label><br>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="type" value="single" id="editTypeSingle">
+              <label class="form-check-label" for="editTypeSingle">Choix unique</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="type" value="multiple" id="editTypeMultiple">
+              <label class="form-check-label" for="editTypeMultiple">Choix multiple</label>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Réponses proposées (2 à 5)</label>
+            <div id="editChoicesContainer"></div>
+            <button type="button" class="btn btn-outline-secondary mt-2" id="editAddChoiceBtn">+ Ajouter une réponse</button>
+            <div id="editChoicesError" class="alert alert-warning d-none mt-2">Minimum 2 réponses et maximum 5 requises.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Bonne(s) réponse(s)</label>
+            <div id="editCorrectAnswersInfo" class="alert alert-info">Les réponses correctes apparaîtront ici.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" id="submitEditQuestionBtn" class="btn btn-success">Mettre à jour</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ===== EXISTING JS =====
+// (keep your add question + delete logic same as before)
+document.addEventListener('DOMContentLoaded',()=>{
+  if(typeof lucide!=='undefined') lucide.createIcons();
+  // your add question + bulk delete JS code...
+
+  // ====== EDIT QUESTION MODAL LOGIC ======
+  document.querySelectorAll('.openEditModal').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.dataset.id;
+      const enonce=btn.dataset.enonce;
+      const type=btn.dataset.type;
+      const choices=JSON.parse(btn.dataset.choices);
+
+      const form=document.getElementById('editQuestionForm');
+      const enonceInput=document.getElementById('editEnonce');
+      const container=document.getElementById('editChoicesContainer');
+      const correctInfo=document.getElementById('editCorrectAnswersInfo');
+      const addBtn=document.getElementById('editAddChoiceBtn');
+      const error=document.getElementById('editChoicesError');
+      const submitBtn=document.getElementById('submitEditQuestionBtn');
+
+      // Reset
+      container.innerHTML='';
+      enonceInput.value=enonce;
+      document.getElementById('editTypeSingle').checked=type==='single';
+      document.getElementById('editTypeMultiple').checked=type==='multiple';
+      form.action=`/admin/questions/${id}/update`;
+
+      let count=1;
+      function refreshState(){
+        const wrappers=container.querySelectorAll('.choice-wrapper');
+        const checked=container.querySelectorAll('input[type="checkbox"]:checked').length;
+        const valid=wrappers.length>=2&&wrappers.length<=5&&checked>0;
+        submitBtn.disabled=!valid;
+        error.classList.toggle('d-none',valid);
+        const corrects=[];
+        wrappers.forEach(w=>{
+          const input=w.querySelector('input[type="text"]');
+          const cb=w.querySelector('input[type="checkbox"]');
+          if(cb.checked&&input.value.trim())corrects.push(input.value.trim());
+        });
+        correctInfo.innerHTML=corrects.length?`<strong>Réponses correctes:</strong> ${corrects.join(', ')}`:'Les réponses correctes apparaîtront ici.';
+      }
+
+      // Prefill
+      choices.forEach((choice,idx)=>{
+        const div=document.createElement('div');
+        div.className='choice-wrapper d-flex align-items-center mb-2 gap-2';
+        div.innerHTML=`
+          <input type="text" class="form-control" value="${choice.libelle}" required>
+          <input type="checkbox" style="width:20px;height:20px;cursor:pointer;" ${choice.is_correct?'checked':''}>
+          <button type="button" class="btn btn-sm btn-outline-danger">×</button>
+        `;
+        div.querySelector('input[type="text"]').addEventListener('input',refreshState);
+        div.querySelector('input[type="checkbox"]').addEventListener('change',refreshState);
+        div.querySelector('button').addEventListener('click',()=>{div.remove();refreshState();});
+        container.appendChild(div);
+      });
+      refreshState();
+
+      addBtn.onclick=()=>{
+        if(container.children.length>=5){alert('Maximum 5 réponses');return;}
+        const div=document.createElement('div');
+        div.className='choice-wrapper d-flex align-items-center mb-2 gap-2';
+        div.innerHTML=`
+          <input type="text" class="form-control" placeholder="Réponse ${count}" required>
+          <input type="checkbox" style="width:20px;height:20px;cursor:pointer;">
+          <button type="button" class="btn btn-sm btn-outline-danger">×</button>`;
+        div.querySelector('input[type="text"]').addEventListener('input',refreshState);
+        div.querySelector('input[type="checkbox"]').addEventListener('change',refreshState);
+        div.querySelector('button').addEventListener('click',()=>{div.remove();refreshState();});
+        container.appendChild(div);
+        count++;refreshState();
+      };
+
+      form.addEventListener('submit',e=>{
+        const wrappers=container.querySelectorAll('.choice-wrapper');
+        wrappers.forEach((w,i)=>{
+          const input=w.querySelector('input[type="text"]').value;
+          const correct=w.querySelector('input[type="checkbox"]').checked;
+          const hidden1=document.createElement('input');
+          hidden1.type='hidden';hidden1.name=`choices[${i}][libelle]`;hidden1.value=input;
+          const hidden2=document.createElement('input');
+          hidden2.type='hidden';hidden2.name=`choices[${i}][is_correct]`;hidden2.value=correct;
+          e.target.appendChild(hidden1);e.target.appendChild(hidden2);
+        });
+      },{once:true});
+    });
+  });
+});
+</script>
+</body>
+</html>

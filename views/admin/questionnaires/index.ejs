@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin • Questionnaires</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  body { background-color:#f7f9fc;font-family:'Inter',sans-serif;margin:0;padding:0; }
+  .gradient-text { background-image:linear-gradient(to right,#ec4899,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+  .card-shadow-custom { box-shadow:0 2px 8px rgba(0,0,0,0.08);border-radius:12px; }
+  .sidebar-fixed { height:100vh;width:256px;position:fixed;top:0;left:0;background:#fff;display:flex;flex-direction:column;z-index:1000; }
+  .main-content { margin-left:256px;min-height:100vh;background-color:#f7f9fc; }
+  .nav-item-active { background-image:linear-gradient(to right,#ec4899,#8b5cf6)!important;color:#fff!important;font-weight:600;box-shadow:0 4px 8px rgba(139,92,246,0.4); }
+  .nav-item-active .lucide { color:#fff!important; }
+  .nav-link { color:#4b5563;border-radius:0.5rem;padding:0.75rem 1rem;font-size:1.05rem;display:flex;align-items:center; }
+  .gradient-btn-logout { background-image:linear-gradient(to right,#ec4899,#8b5cf6);color:#fff;font-weight:600;border:none;border-radius:0.5rem;padding:0.75rem 1rem;cursor:pointer; }
+  .gradient-btn-logout:hover { opacity:0.9; }
+  .header-bar { background-color:#e5e7eb;padding:2rem;margin-bottom:2rem;text-align:center; }
+  .header-greeting { display:flex;align-items:center;justify-content:center;gap:0.5rem;font-size:2.25rem;font-weight:700;color:#1f2937; }
+  .btn-action-primary { background-color:#3b82f6;border:none;color:#fff;font-weight:600;padding:0.75rem 1.5rem;border-radius:8px;display:inline-flex;align-items:center;cursor:pointer; }
+  .btn-action-primary:hover { background-color:#2563eb; }
+  .btn-action-secondary { background-color:#6366f1;border:none;color:#fff;font-weight:600;padding:0.75rem 1.5rem;border-radius:8px;display:inline-flex;align-items:center;cursor:pointer; }
+  .btn-action-secondary:hover { background-color:#4f46e5; }
+  .modal-header { border-bottom:none;padding:1.5rem; }
+  .modal-body { padding:1.5rem; }
+  .modal-footer { border-top:1px solid #e5e7eb;padding:1.5rem; }
+  .form-label { font-weight:600;color:#1f2937;margin-bottom:0.5rem; }
+  .form-control, .form-select { border:1px solid #d1d5db;border-radius:0.5rem;padding:0.75rem; }
+  .form-control:focus, .form-select:focus { border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,0.1); }
+</style>
+</head>
+<body class="d-flex m-0 p-0">
+
+<!-- SIDEBAR -->
+<div class="sidebar-fixed sidebar-shadow-custom">
+  <div class="p-4 d-flex align-items-center border-bottom mb-4">
+    <img src="/img/logo.png" alt="Logo QCM Plus" class="me-2" style="height:28px;width:28px;">
+    <span class="fs-6 fw-bold">NEW_QCM_PLUS_V3</span>
+  </div>
+  <nav class="flex-grow-1 px-4 mb-4">
+    <ul class="nav flex-column gap-3" style="list-style:none;padding:0;margin:0;">
+      <li><a href="/admin" class="nav-link"><i data-lucide="home"></i> Accueil</a></li>
+      <li><a href="/admin/stagiaires" class="nav-link"><i data-lucide="users"></i> Stagiaires</a></li>
+      <li><a href="/admin/questionnaires" class="nav-link nav-item-active"><i data-lucide="clipboard"></i> Questionnaires</a></li>
+      <li><a href="/admin/resultats" class="nav-link"><i data-lucide="file-text"></i> Résultats</a></li>
+    </ul>
+  </nav>
+  <div class="p-4 border-top">
+    <form method="post" action="/logout">
+      <button type="submit" class="gradient-btn-logout"><i data-lucide="log-out" class="me-2"></i> Se déconnecter</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content flex-grow-1">
+  <div class="header-bar">
+    <div class="header-greeting">
+      Gestion des <strong class="gradient-text">Questionnaires</strong>
+      <i data-lucide="clipboard" class="lucide" style="width:32px;height:32px;"></i>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <div class="mb-4 d-flex gap-3">
+      <button type="button" class="btn btn-action-secondary" data-bs-toggle="modal" data-bs-target="#importQcmModal">
+        <i data-lucide="download" class="me-2"></i> Importer un QCM
+      </button>
+      <button type="button" class="btn btn-action-primary" data-bs-toggle="modal" data-bs-target="#createQcmModal">
+        <i data-lucide="plus" class="me-2"></i> Créer un questionnaire
+      </button>
+    </div>
+
+    <div class="card card-shadow-custom border-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th>Nom du QCM</th><th>Durée</th><th>Statut</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (items && items.length > 0) { %>
+              <% items.forEach(q => { %>
+                <tr>
+                  <td style="display:flex;align-items:center;gap:0.75rem;">
+                    <input type="checkbox" class="form-check-input questionnaire-checkbox" data-id="<%= q.id %>" style="cursor:pointer;">
+                    <span><%= q.titre %></span>
+                  </td>
+                  <td><%= q.duree_minutes %>min</td>
+                  <td style="color:<%= q.is_active ? '#16a34a':'#9ca3af' %>;"><%= q.is_active ? 'Actif':'Non actif' %></td>
+                  <td>
+                    <div class="d-flex gap-3 align-items-center">
+                      <button type="button" class="btn btn-sm btn-action-secondary open-manage-questions" data-id="<%= q.id %>" data-bs-toggle="modal" data-bs-target="#addQuestionModal" title="Gérer les questions" style="padding:0.5rem 1rem;font-size:0.875rem;">
+                        <i data-lucide="settings" style="width:16px;height:16px;"></i> Gérer les questions
+                      </button>
+                      <form method="post" action="/admin/questionnaires/<%= q.id %>/delete" onsubmit="return confirm('Supprimer ce questionnaire ?');" style="display:inline;">
+                        <button type="submit" style="background:none;border:none;cursor:pointer;"><img src="/img/delete.png" alt="delete" style="width:18px;height:18px;"></button>
+                      </form>
+                      <a href="/admin/questionnaires/<%= q.id %>/edit" title="Modifier">
+                        <img src="/img/edit.png" style="width:18px;height:18px;cursor:pointer;">
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="4" class="text-center text-muted py-5">Aucun questionnaire trouvé.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE QUESTIONNAIRE MODAL -->
+<div class="modal fade" id="createQcmModal" tabindex="-1" aria-labelledby="createQcmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="createQcmModalLabel">Créer un questionnaire</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="/admin/questionnaires">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="titre" class="form-label">Nom du questionnaire</label>
+            <input type="text" class="form-control" id="titre" name="titre" required>
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="duree_minutes" class="form-label">Durée estimée (en min)</label>
+                <input type="number" class="form-control" id="duree_minutes" name="duree_minutes" value="30" min="1">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="is_active" class="form-label">Statut</label>
+                <select class="form-select" id="is_active" name="is_active">
+                  <option value="1">Actif</option>
+                  <option value="0">Non actif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary" style="background-image:linear-gradient(to right,#ec4899,#8b5cf6);border:none;color:#fff;">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT QCM MODAL -->
+<div class="modal fade" id="importQcmModal" tabindex="-1" aria-labelledby="importQcmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="importQcmModalLabel">Importer un QCM</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" enctype="multipart/form-data" action="/admin/questionnaires/import">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="importFile" class="form-label">Sélectionner un fichier</label>
+            <input type="file" class="form-control" id="importFile" name="file" accept=".json,.xlsx,.csv" required>
+          </div>
+          <small class="text-muted d-block">Formats acceptés: JSON, XLSX, CSV</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary" style="background-image:linear-gradient(to right,#ec4899,#8b5cf6);border:none;color:#fff;">Importer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ADD QUESTION MODAL -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1" aria-labelledby="addQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:620px;">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="addQuestionModalLabel">Ajouter une question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="addQuestionForm" method="post" action="">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="enonce" class="form-label">Intitulé</label>
+            <input type="text" class="form-control" id="enonce" name="enonce" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label><br>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="typeSingle" name="type" value="single" checked>
+              <label class="form-check-label" for="typeSingle">Choix unique</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="typeMultiple" name="type" value="multiple">
+              <label class="form-check-label" for="typeMultiple">Choix multiple</label>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Réponses proposées <small class="text-muted">(minimum 2, maximum 5)</small></label>
+            <div id="choicesContainer"></div>
+            <button type="button" class="btn btn-outline-secondary mt-2 mb-3" id="addChoiceBtn">+ Ajouter une réponse</button>
+            <div id="choicesError" class="alert alert-warning d-none mt-2" role="alert">
+              Minimum 2 réponses et maximum 5 réponses requises.
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Bonne(s) réponse(s) <small class="text-muted">(cocher pour marquer comme correcte)</small></label>
+            <div id="correctAnswersInfo" class="alert alert-info" role="alert">
+              Les réponses marquées comme correctes s'afficheront ici.
+            </div>
+          </div>
+          <input type="hidden" name="points" value="1">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" id="submitQuestionBtn" class="btn btn-success" disabled>Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(typeof lucide!=='undefined') lucide.createIcons();
+
+  const addQuestionForm=document.getElementById("addQuestionForm");
+  const choicesContainer=document.getElementById("choicesContainer");
+  const addChoiceBtn=document.getElementById("addChoiceBtn");
+  const submitQuestionBtn=document.getElementById("submitQuestionBtn");
+  const choicesError=document.getElementById("choicesError");
+  const correctAnswersInfo=document.getElementById("correctAnswersInfo");
+  let count=1;
+  let cachedAnswers=new Set();
+
+  function updateFormState(){
+    const choices=choicesContainer.querySelectorAll('.choice-wrapper');
+    const checkedCount=choicesContainer.querySelectorAll('input[type="checkbox"]:checked').length;
+    const isValid=choices.length>=2 && choices.length<=5 && checkedCount>0;
+    
+    if(choices.length<2 || choices.length>5){
+      choicesError.classList.remove('d-none');
+    } else {
+      choicesError.classList.add('d-none');
+    }
+    
+    cachedAnswers.clear();
+    choicesContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(cb=>{
+      const input=cb.closest('.choice-wrapper').querySelector('input[type="text"]');
+      if(input && input.value.trim()) cachedAnswers.add(input.value.trim());
+    });
+    
+    if(cachedAnswers.size>0){
+      correctAnswersInfo.innerHTML=`<strong>Réponses correctes:</strong> ${Array.from(cachedAnswers).join(', ')}`;
+    } else {
+      correctAnswersInfo.innerHTML='Les réponses marquées comme correctes s\'afficheront ici.';
+    }
+    
+    submitQuestionBtn.disabled=!isValid;
+  }
+
+  document.querySelectorAll('.open-manage-questions').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.getAttribute('data-id');
+      addQuestionForm.action=`/admin/questionnaires/${id}/questions`;
+      addQuestionForm.reset();
+      choicesContainer.innerHTML="";
+      cachedAnswers.clear();
+      count=1;
+      updateFormState();
+    });
+  });
+
+  addChoiceBtn.addEventListener('click',()=>{
+    if(choicesContainer.querySelectorAll('.choice-wrapper').length>=5){
+      alert('Maximum 5 réponses atteint');
+      return;
+    }
+    const div=document.createElement('div');
+    div.classList.add('choice-wrapper','d-flex','align-items-center','mb-2','gap-2');
+    div.innerHTML=`
+      <input type="text" class="form-control choice-input" placeholder="Réponse ${count}" required>
+      <div class="form-check">
+        <input class="form-check-input correct-answer-checkbox" type="checkbox" id="choice_${count}" style="cursor:pointer;width:20px;height:20px;">
+        <label class="form-check-label" for="choice_${count}" style="cursor:pointer;margin:0;"></label>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger delete-choice">×</button>`;
+    choicesContainer.appendChild(div);
+    
+    div.querySelector('.choice-input').addEventListener('input',updateFormState);
+    div.querySelector('.correct-answer-checkbox').addEventListener('change',updateFormState);
+    div.querySelector('.delete-choice').addEventListener('click',e=>{
+      e.preventDefault();
+      div.remove();
+      updateFormState();
+    });
+    
+    count++;
+    updateFormState();
+  });
+
+  addQuestionForm.addEventListener('submit',e=>{
+    if(!submitQuestionBtn.disabled) {
+      const formData=new FormData(addQuestionForm);
+      choicesContainer.querySelectorAll('.choice-wrapper').forEach((wrapper,idx)=>{
+        const input=wrapper.querySelector('.choice-input');
+        const isCorrect=wrapper.querySelector('.correct-answer-checkbox').checked;
+        formData.append(`choices[${idx}][libelle]`,input.value);
+        formData.append(`choices[${idx}][is_correct]`,isCorrect);
+      });
+    }
+  });
+
+  document.querySelectorAll('.questionnaire-checkbox').forEach(cb=>{
+    cb.addEventListener('change',()=>{
+      console.log(`Questionnaire ${cb.getAttribute('data-id')} checked: ${cb.checked}`);
+    });
+  });
+});
+</script>
+
+</body>
+</html>
